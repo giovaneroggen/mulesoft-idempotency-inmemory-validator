@@ -1,0 +1,35 @@
+{
+  "idempotenceKey": "CUST-12345-c75f7c66-e858-47d6-bb82-7ea5547c800c",
+  "orderId": "ORD-20251020-001",
+  "orderDate": "2025-10-20T19:00:00Z",
+  "customer": {
+    "customerId": "CUST-12345",
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "email": "jane.doe@example.com",
+    "phone": "+15551234567"
+  },
+  "items": [
+    {
+      "itemId": "PROD-A001",
+      "name": "Wireless Mouse",
+      "quantity": 1,
+      "unitPrice": 25.99,
+      "totalPrice": 25.99
+    }
+  ],
+  "shippingAddress": {
+    "street": "123 Main St",
+    "city": "Anytown",
+    "state": "CA",
+    "zipCode": "90210",
+    "country": "USA"
+  },
+  "billingAddress": {
+    "street": "123 Main St",
+    "city": "Anytown",
+    "state": "CA",
+    "zipCode": "90210",
+    "country": "USA"
+  }
+}

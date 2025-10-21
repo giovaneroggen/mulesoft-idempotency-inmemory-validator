@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<types:mule xmlns:types="http://www.mulesoft.org/schema/mule/types">
+  <types:catalog>
+    <types:type name="OnlineOrder" format="json">
+      <types:shape format="weave" example="examples/order-example.json"><![CDATA[%dw 2.0
+
+type OnlineOrder = {|
+  idempotenceKey: String, 
+  orderId: String, 
+  orderDate: String, 
+  customer: {|
+    customerId: String, 
+    firstName: String, 
+    lastName: String, 
+    email: String, 
+    phone: String
+  |}, 
+  items: Array<{|    itemId: String,     name: String,     quantity: Number {"typeId": "int"},     unitPrice: Number {"typeId": "double"},     totalPrice: Number {"typeId": "double"}  |}>, 
+  shippingAddress: {|
+    street: String, 
+    city: String, 
+    state: String, 
+    zipCode: String, 
+    country: String
+  |}, 
+  billingAddress: {|
+    street: String, 
+    city: String, 
+    state: String, 
+    zipCode: String, 
+    country: String
+  |}
+|} {"example": "{\\\"idempotenceKey\\\":\\\"CUST-12345-c75f7c66-e858-47d6-bb82-7ea5547c800c\\\",\\\"orderId\\\":\\\"ORD-20251020-001\\\",\\\"orderDate\\\":\\\"2025-10-20T19:00:00Z\\\",\\\"customer\\\":{\\\"customerId\\\":\\\"CUST-12345\\\",\\\"firstName\\\":\\\"Jane\\\",\\\"lastName\\\":\\\"Doe\\\",\\\"email\\\":\\\"jane.doe@example.com\\\",\\\"phone\\\":\\\"+15551234567\\\"},\\\"items\\\":[{\\\"itemId\\\":\\\"PROD-A001\\\",\\\"name\\\":\\\"Wireless Mouse\\\",\\\"quantity\\\":1,\\\"unitPrice\\\":25.99,\\\"totalPrice\\\":25.99}],\\\"shippingAddress\\\":{\\\"street\\\":\\\"123 Main St\\\",\\\"city\\\":\\\"Anytown\\\",\\\"state\\\":\\\"CA\\\",\\\"zipCode\\\":\\\"90210\\\",\\\"country\\\":\\\"USA\\\"},\\\"billingAddress\\\":{\\\"street\\\":\\\"123 Main St\\\",\\\"city\\\":\\\"Anytown\\\",\\\"state\\\":\\\"CA\\\",\\\"zipCode\\\":\\\"90210\\\",\\\"country\\\":\\\"USA\\\"}}"}
+
+]]></types:shape>
+    </types:type>
+  </types:catalog>
+  <types:enrichment select="#54e6a426-c712-4239-8b77-9dd4be4028ce">
+    <types:processor-declaration>
+      <types:input-event>
+        <types:message>
+          <types:payload type="OnlineOrder"/>
+        </types:message>
+      </types:input-event>
+    </types:processor-declaration>
+  </types:enrichment>
+  <types:enrichment select="#9affecdd-85e0-435e-8532-2d1d6c6ed15a">
+    <types:processor-declaration>
+      <types:input-event>
+        <types:message>
+          <types:payload type="OnlineOrder"/>
+        </types:message>
+      </types:input-event>
+    </types:processor-declaration>
+  </types:enrichment>
+  <types:enrichment select="#20da6d7b-83f2-4172-bcb7-5b717141caf4">
+    <types:processor-declaration>
+      <types:input-event>
+        <types:message>
+          <types:payload type="OnlineOrder"/>
+        </types:message>
+      </types:input-event>
+    </types:processor-declaration>
+  </types:enrichment>
+  <types:enrichment select="#b2e31469-5b0f-4c77-88e0-4d2401b2ed64">
+    <types:processor-declaration>
+      <types:input-event>
+        <types:message>
+          <types:payload type="OnlineOrder"/>
+        </types:message>
+      </types:input-event>
+    </types:processor-declaration>
+  </types:enrichment>
+</types:mule>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="dddf1564-838f-431e-937a-d1fe972ddbc2" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<os:object-store name="Order_Idempotency_store" doc:name="Object store" doc:id="435b8ee4-794e-492f-9008-400a3926c04d" maxEntries="5000" entryTtl="1" entryTtlUnit="HOURS" persistent="false"/>
+	<flow name="idempotency-validator-main" doc:id="54e6a426-c712-4239-8b77-9dd4be4028ce" >
+		<http:listener doc:name="Listener" doc:id="cb4a0b1a-3678-4bbc-aca4-3a3ffcc2a77a" config-ref="HTTP_Listener_config" path="/api/orders" allowedMethods="POST" />
+		<logger level="INFO" doc:name="Logger" doc:id="403c2cac-4078-4845-b54a-3fd791d097e4" message="#[payload]"/>
+		<idempotent-message-validator doc:name="Idempotent Message Validator" doc:id="9affecdd-85e0-435e-8532-2d1d6c6ed15a" idExpression="#[payload.idempotenceKey]" objectStore="Order_Idempotency_store"/>
+		<ee:transform doc:name="Transform Message" doc:id="20da6d7b-83f2-4172-bcb7-5b717141caf4" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	status: "Success",
+	message: "Order received successfully"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<error-handler >
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="f23528c0-9ac9-4a2b-9e78-62b4dee39543" type="DUPLICATE_MESSAGE">
+				<logger level="INFO" doc:name="Logger" doc:id="79626c2d-f6e6-42e9-935d-5f7cdd34d466" message="Duplicate order: #[correlationId]"/>
+				<ee:transform doc:name="Transform Message" doc:id="b2e31469-5b0f-4c77-88e0-4d2401b2ed64" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	status: "Error",
+	message: "Duplicate order received",
+	orderId: payload.orderId
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</on-error-continue>
+		</error-handler>
+	</flow>
+</mule>
